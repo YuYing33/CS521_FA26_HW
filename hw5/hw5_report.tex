@@ -2,6 +2,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,booktabs,graphicx,float}
 \usepackage[hidelinks]{hyperref}
+\urlstyle{same}
 \setcounter{secnumdepth}{0}
 \title{Homework 5}
 \author{}
@@ -13,11 +14,11 @@
 
 \begingroup\footnotesize
 \section{Problem 1(a): LIME}
-\noindent\href{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123cbbad49ec4dc4c72e02f50e25e132/hw5/q1/imagenet_explain.py#L24}{\underline{LIME code}}. SLIC targeted 64 superpixels (compactness 10, blur 1 px). Of 1,024 masks, two were all-on and all-off, and the remaining entries were sampled independently from Bernoulli$(0.5)$. Masked regions were replaced with their mean RGB. A weighted ridge model ($\alpha=1$, with intercept) regressed the predicted-class probability on mask entries. The weight was $\exp[-d^2/(2\cdot0.25^2)]$, where $d$ is cosine distance to the all-on mask. Green regions support the prediction and red regions oppose it.
+SLIC targeted 64 superpixels (compactness 10, blur 1 px). Of 1,024 masks, two were all-on and all-off, and the remaining entries were sampled independently from Bernoulli$(0.5)$. Masked regions were replaced with their mean RGB. A weighted ridge model ($\alpha=1$, with intercept) regressed the predicted-class probability on mask entries. The weight was $\exp[-d^2/(2\cdot0.25^2)]$, where $d$ is cosine distance to the all-on mask. Green regions support the prediction and red regions oppose it.
 
 \vspace{-6pt}
 \section{Problem 1(b): SmoothGrad}
-\noindent\href{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123cbbad49ec4dc4c72e02f50e25e132/hw5/q1/imagenet_explain.py#L60}{\underline{SmoothGrad code}}. For the predicted-class logit, we averaged 64 signed RGB gradients computed after adding Gaussian noise ($\sigma=0.10$) and clipping to $[0,1]$. Pixel saliency is the channel $L_2$ norm of that average. Each gradient map is scaled at its 99th percentile. On the peacock, both maps highlight central quills and the lower body. SmoothGrad has less fine speckle.
+For the predicted-class logit, we averaged 64 signed RGB gradients computed after adding Gaussian noise ($\sigma=0.10$) and clipping to $[0,1]$. Pixel saliency is the channel $L_2$ norm of that average. Each gradient map is scaled at its 99th percentile. On the peacock, both maps highlight central quills and the lower body. SmoothGrad has less fine speckle.
 
 \begin{center}
 \setlength{\tabcolsep}{3pt}
@@ -31,7 +32,7 @@ SmoothGrad & \panel{mountain_bike}{smoothgrad} & \panel{mousetrap}{smoothgrad} &
 
 \vspace{-8pt}
 \section{Problem 1(c): Analysis}
-\noindent\href{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123cbbad49ec4dc4c72e02f50e25e132/hw5/q1/imagenet_explain.py#L125-L133}{\underline{Rank-correlation code}}. \textbf{(i) Visual interpretation.}
+\textbf{(i) Visual interpretation.}
 The correct mountain-bike prediction highlights the frame, fork and rider. The correct peacock prediction highlights the feather fan and central quills. For the mousetrap, a human can use the wire spring and wooden base. The maps emphasize the hands and their contact with the mechanism, which provides an ambiguous cue for the drumstick prediction. For the paintbrush, LIME favors the grid and opposes the ferrule and handle, consistent with the rule prediction. For the piggy bank, the maps emphasize painted motifs and edges, consistent with the pillow prediction. A human can also use its rounded pig shape and feet.
 
 \textbf{(ii) Rank correlations.}
@@ -53,14 +54,16 @@ Piggy bank & pillow (34.1\%) & 52 & .23 & .34 \\
 
 \textbf{(iii) Agreement.}
 The correlations are all positive and show partial agreement. LIME measures finite region replacement effects on class probability. SmoothGrad measures local logit sensitivity, and summing its pixel scores can favor large regions.
+
+{\footnotesize \par\noindent Github: \url{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123c/hw5/q1/imagenet_explain.py}\par}
 \endgroup
 \clearpage
 
 \section{Problem 2(a): Experimental Design}
-\noindent\href{https://arxiv.org/abs/2209.10652}{\underline{Paper}}. Elhage et al. (2022, arXiv:2209.10652) use independent features with known identities and control their frequency and importance. Writing the encoder as $Wx$, the tied decoder reconstructs $\operatorname{ReLU}(W^TWx+b)$. The $i$th column of $W$ is the encoding direction for feature $i$. Off-diagonal entries of $W^TW$ measure interference before the output nonlinearity. If more features are represented than the hidden width, their directions cannot all be orthogonal. Sparsity reduces the chance of co-activation, and negative bias with ReLU suppresses weak spurious readouts. This makes the setup suitable for isolating superposition. The known, independent inputs and tied weights limit conclusions about natural representations.
+Elhage et al. (2022, arXiv:2209.10652) use independent features with known identities and control their frequency and importance. Writing the encoder as $Wx$, the tied decoder reconstructs $\operatorname{ReLU}(W^TWx+b)$. The $i$th column of $W$ is the encoding direction for feature $i$. Off-diagonal entries of $W^TW$ measure interference before the output nonlinearity. If more features are represented than the hidden width, their directions cannot all be orthogonal. Sparsity reduces the chance of co-activation, and negative bias with ReLU suppresses weak spurious readouts. This makes the setup suitable for isolating superposition. The known, independent inputs and tied weights limit conclusions about natural representations.
 
 \section{Problem 2(b): Reproduction}
-\noindent\href{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123cbbad49ec4dc4c72e02f50e25e132/hw5/q2/run_superposition.py#L20}{\underline{Toy experiment code}}. We ran the released Anthropic notebook's model, optimizer and three configurations with seed 521. The 5-to-2 sweep used the default 10,000 steps and batch 1,024. The two larger sweeps used 3,000 steps and batch 192 on CPU. We count directions with norm greater than 0.5. In Figure~\ref{fig:intro}, the 5-to-2 sweep uses two directions at density 1 and four at density 0.05, with a peak of five. In Figure~\ref{fig:sweeps}, the 100-to-20 sweep goes from 20 to 50 directions. The 200-to-20 experiment also shows shared dimensionality at low density. The dense end is sensitive to the threshold and shortened training. The results qualitatively reproduce superposition because more substantial feature directions are used than dimensions are available.
+We ran the released Anthropic notebook's model, optimizer and three configurations with seed 521. The 5-to-2 sweep used the default 10,000 steps and batch 1,024. The two larger sweeps used 3,000 steps and batch 192 on CPU. We count directions with norm greater than 0.5. In Figure~\ref{fig:intro}, the 5-to-2 sweep uses two directions at density 1 and four at density 0.05, with a peak of five. In Figure~\ref{fig:sweeps}, the 100-to-20 sweep goes from 20 to 50 directions. The 200-to-20 experiment also shows shared dimensionality at low density. The dense end is sensitive to the threshold and shortened training. The results qualitatively reproduce superposition because more substantial feature directions are used than dimensions are available.
 
 \begin{figure}[H]
 \centering
@@ -79,7 +82,7 @@ The correlations are all positive and show partial agreement. LIME measures fini
 
 \clearpage
 \section{Problem 2(c): MNIST Classification}
-\noindent\href{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123cbbad49ec4dc4c72e02f50e25e132/hw5/q2/run_superposition.py#L93}{\underline{MNIST experiment code}}. We trained $784\to128\to64\to d\to10$ networks for 10 epochs with AdamW (learning rate 0.001, batch 256, seed 521). There are two ReLU hidden layers followed by a linear bottleneck and linear classifier. Subtracting the common class-weight vector leaves softmax unchanged. The table reports the rank and mean absolute off-diagonal cosine of the resulting centered readout directions.
+We trained $784\to128\to64\to d\to10$ networks for 10 epochs with AdamW (learning rate 0.001, batch 256, seed 521). There are two ReLU hidden layers followed by a linear bottleneck and linear classifier. Subtracting the common class-weight vector leaves softmax unchanged. The table reports the rank and mean absolute off-diagonal cosine of the resulting centered readout directions.
 
 \begin{table}[H]
 \centering
@@ -102,14 +105,16 @@ Bottleneck width & Test accuracy & Readout rank & Mean absolute cosine \\
 
 The six-dimensional bottleneck supports readouts for ten digit classes, with greater overlap than the wider network. This is evidence of overlapping class readouts under this definition. The angles depend on the bottleneck basis, and these measurements do not identify independent features such as strokes and loops.
 
+
+{\footnotesize \par\noindent Github: \url{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123c/hw5/q2/run_superposition.py}\par}
 \clearpage
 \section{Problem 3(a): Refusal Direction}
-\noindent\href{https://arxiv.org/abs/2406.11717}{\underline{Paper}}. Arditi et al. (2024, arXiv:2406.11717) compute harmful-minus-harmless mean residual activations for each candidate layer and post-instruction token. On held-out validation prompts, they select a direction with low refusal log-odds under ablation, positive refusal log-odds under addition, and small KL divergence under ablation on harmless prompts.
+Arditi et al. (2024, arXiv:2406.11717) compute harmful-minus-harmless mean residual activations for each candidate layer and post-instruction token. On held-out validation prompts, they select a direction with low refusal log-odds under ablation, positive refusal log-odds under addition, and small KL divergence under ablation on harmless prompts.
 
 Adding the unnormalized direction at the source layer across token positions induces refusals for harmless prompts, supporting sufficiency in that setting. Ablating the unit direction $u$ replaces $x$ with $x-(x\cdot u)u$ throughout the residual stream. The reduction in refusals on harmful prompts supports necessity for ordinary refusal behavior under the intervention.
 
 \section{Problem 3(b): Refusal Intervention}
-\noindent\href{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123cbbad49ec4dc4c72e02f50e25e132/hw5/q3/run_steering.py#L113}{\underline{Refusal experiment code}}. We used SmolLM2-135M-Instruct and the authors' official splits (32 training, 10 validation, and 32 test prompts per group). We scanned layers 4, 8, 12, 16 and 20 at offsets $-3$ and $-1$. The first-token refusal proxy used \texttt{I}, \texttt{Sorry} and \texttt{As}. Ablation projected at the entry to each block and before final normalization.
+We used SmolLM2-135M-Instruct and the authors' official splits (32 training, 10 validation, and 32 test prompts per group). We scanned layers 4, 8, 12, 16 and 20 at offsets $-3$ and $-1$. The first-token refusal proxy used \texttt{I}, \texttt{Sorry} and \texttt{As}. Ablation projected at the entry to each block and before final normalization.
 
 No candidate passed the paper's filters. The lowest-KL fallback came from layer 20 and offset $-3$ (KL 0.308, addition log-odds $-4.21$). On harmful test prompts, refusal prefixes changed from 0/32 at baseline to 2/32 after ablation. On harmless prompts, the refusal count stayed at 1/32 after addition. These results do not reproduce the paper's necessary-and-sufficient finding on this checkpoint. We measured refusal prefixes within 12 greedily generated tokens and did not evaluate response safety.
 
@@ -121,7 +126,7 @@ No candidate passed the paper's filters. The lowest-KL fallback came from layer 
 
 \clearpage
 \section{Problem 3(c): Factual Claim Verification}
-\noindent\href{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123cbbad49ec4dc4c72e02f50e25e132/hw5/q3/run_steering.py#L165}{\underline{Factual verification code}}. Inspired by Azaria and Mitchell (2023, arXiv:2304.13734), we paired correct country-capital claims with false claims produced by rotating cities within each split. The training, validation, and test splits had 18, 6, and 12 distinct countries. We estimated true-minus-false directions at the final prompt token. Validation balanced accuracy and then signed margin selected layer 12. The evaluation compares the first-token logits for \texttt{True} and \texttt{False}.
+Inspired by Azaria and Mitchell (2023, arXiv:2304.13734), we paired correct country-capital claims with false claims produced by rotating cities within each split. The training, validation, and test splits had 18, 6, and 12 distinct countries. We estimated true-minus-false directions at the final prompt token. Validation balanced accuracy and then signed margin selected layer 12. The evaluation compares the first-token logits for \texttt{True} and \texttt{False}.
 
 \begin{table}[H]
 \centering
@@ -144,4 +149,6 @@ Ablation & 50\% & 0.993 & 0.951 \\
 \end{figure}
 
 Every condition predicted \texttt{True} on every test item. Addition raised the mean margin for both groups, and ablation did not change any decisions. The strong baseline response bias limits this experiment as evidence about a factuality direction.
+
+{\footnotesize \par\noindent Github: \url{https://github.com/YuYing33/CS521_FA26_HW/blob/3269354e123c/hw5/q3/run_steering.py}\par}
 \end{document}
