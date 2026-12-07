@@ -1,0 +1,46 @@
+{
+  "layer": 12,
+  "validation": [
+    [
+      0.5,
+      0.045701030641794205,
+      4
+    ],
+    [
+      0.5,
+      0.0456695556640625,
+      8
+    ],
+    [
+      0.5,
+      0.045711517333984375,
+      12
+    ],
+    [
+      0.5,
+      0.04528617858886719,
+      16
+    ]
+  ],
+  "test_per_class": 12,
+  "results": {
+    "baseline": {
+      "true_accuracy": 1.0,
+      "false_accuracy": 0.0,
+      "true_margin": 1.0298528671264648,
+      "false_margin": 0.938166618347168
+    },
+    "addition": {
+      "true_accuracy": 1.0,
+      "false_accuracy": 0.0,
+      "true_margin": 1.0326499938964844,
+      "false_margin": 0.9410613179206848
+    },
+    "ablation": {
+      "true_accuracy": 1.0,
+      "false_accuracy": 0.0,
+      "true_margin": 0.9934968948364258,
+      "false_margin": 0.9514134526252747
+    }
+  }
+}
