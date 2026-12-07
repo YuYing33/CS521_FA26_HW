@@ -1,0 +1,47 @@
+[
+  {
+    "image": "mountain_bike",
+    "prediction": "mountain_bike",
+    "synset": "n03792782",
+    "probability": 0.962546706199646,
+    "superpixels": 40,
+    "kendall_tau": 0.38717948717948725,
+    "spearman_rho": 0.5305816135084429
+  },
+  {
+    "image": "mousetrap",
+    "prediction": "drumstick",
+    "synset": "n03250847",
+    "probability": 0.12993314862251282,
+    "superpixels": 45,
+    "kendall_tau": 0.2868686868686869,
+    "spearman_rho": 0.4061923583662714
+  },
+  {
+    "image": "paintbrush",
+    "prediction": "rule",
+    "synset": "n04118776",
+    "probability": 0.23658207058906555,
+    "superpixels": 57,
+    "kendall_tau": 0.26566416040100255,
+    "spearman_rho": 0.38566243194192384
+  },
+  {
+    "image": "peacock",
+    "prediction": "peacock",
+    "synset": "n01806143",
+    "probability": 0.9899991154670715,
+    "superpixels": 40,
+    "kendall_tau": 0.19743589743589746,
+    "spearman_rho": 0.29305816135084434
+  },
+  {
+    "image": "piggy_bank",
+    "prediction": "pillow",
+    "synset": "n03938244",
+    "probability": 0.3406323194503784,
+    "superpixels": 52,
+    "kendall_tau": 0.22926093514328807,
+    "spearman_rho": 0.341757022112183
+  }
+]
